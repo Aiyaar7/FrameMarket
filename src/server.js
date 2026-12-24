@@ -109,10 +109,33 @@ app.post("/api/admin/products", adminOnly, upload.single("file"), async (req, re
     fs.renameSync(req.file.path, originalPath);
     let previewPath = null;
     if (req.file.mimetype.startsWith("image/")) {
-      previewPath = path.join(PREVIEWS, id + ".webp");
-      await sharp(originalPath).resize({ width: 1000, withoutEnlargement: true })
-        .blur(8).composite([{ input: Buffer.from(`<svg width="500" height="80"><text x="50%" y="55" text-anchor="middle" font-size="32" fill="white" opacity=".8">FRAMEMARKET PREVIEW</text></svg>`), gravity: "center" }])
-        .webp({ quality: 78 }).toFile(previewPath);
+  previewPath = path.join(PREVIEWS, id + ".webp");
+
+  const resized = await sharp(originalPath)
+    .rotate()
+    .resize({ width: 1000, withoutEnlargement: true })
+    .toBuffer();
+
+  const { width, height } = await sharp(resized).metadata();
+
+  const fontSize = Math.max(
+    8,
+    Math.min(32, Math.floor(Math.min(width, height) / 5))
+  );
+
+  const watermark = Buffer.from(
+    `<svg width="${width}" height="${height}">
+      <text x="50%" y="55%" text-anchor="middle"
+      font-size="${fontSize}" fill="white" opacity=".8">
+      FRAMEMARKET PREVIEW</text>
+    </svg>`
+  );
+
+  await sharp(resized)
+    .blur(8)
+    .composite([{ input: watermark, gravity: "center" }])
+    .webp({ quality: 78 })
+    .toFile(previewPath);
     }
     const info = db.prepare(`INSERT INTO products
       (title,description,category,price_cents,currency,licence,original_file,preview_file,mime_type)
