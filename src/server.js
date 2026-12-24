@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 `);
 
+const USDT_NETWORK = "BEP20";
+const USDT_CURRENCY = "USDT";
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
