@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameMarket — Everything Digital</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1110;--panel:#121c19;--line:#263630;--ink:#f2f7f3;--muted:#9aa9a0;--accent:#b7f36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial}header{padding:24px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}a{color:var(--accent)}.brand{font-size:24px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--accent)}main{max-width:1100px;margin:auto;padding:36px 20px}.hero{padding:36px 0 24px}.hero h1{font-size:clamp(34px,7vw,62px);line-height:1.03;max-width:760px;margin:0 0 16px}.hero p{color:var(--muted);max-width:650px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}.chip,button{border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:var(--panel);color:var(--ink)}button{cursor:pointer}button.primary{background:var(--accent);color:#10170d;border:0;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.preview{height:155px;background:linear-gradient(135deg,#29483c,#172720);display:grid;place-items:center;color:#d8efc6;font-size:28px;font-weight:800;filter:blur(.2px)}.cardbody{padding:16px}.muted{color:var(--muted)}.price{font-weight:800;color:var(--accent)}footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);margin-top:50px}.notice{border:1px solid #6b5930;background:#211d12;color:#f3d99a;padding:14px;border-radius:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="brand">Frame<span>Market</span></div><div>Everything Digital. One Marketplace.</div></header>
+<main>
+<section class="hero"><h1>Discover something worth creating.</h1><p>Explore photography, AI artwork, eBooks, PDFs, graphic designs, logos, templates, fonts, icons and other digital creations — all in one marketplace.</p><div class="chips"><span class="chip">Photography</span><span class="chip">AI Art</span><span class="chip">eBooks & PDFs</span><span class="chip">Designs & Logos</span><span class="chip">Templates</span><span class="chip">Fonts & Icons</span><span class="chip">More digital assets</span></div></section>
+<h2>Explore digital products</h2><div id="products" class="grid"><p class="muted">Loading products…</p></div>
+<div class="notice"><strong>Starter preview:</strong> This project is not yet a production marketplace. Real payments, customer accounts, licence enforcement and secure fulfilment need further setup and testing.</div>
+</main><footer>FrameMarket · Create. Discover. Buy. Sell.</footer>
+<script>
+async function load(){const el=document.querySelector("#products");try{const r=await fetch("/api/products");const items=await r.json();if(!items.length){el.innerHTML='<p class="muted">Your first products will appear here once you add them through the admin tools.</p>';return;}el.innerHTML=items.map(p=>`<article class="card"><div class="preview">${p.preview_url?`<img alt="" src="${p.preview_url}" style="width:100%;height:100%;object-fit:cover">`:"Digital asset"}</div><div class="cardbody"><h3>${escapeHtml(p.title)}</h3><p class="muted">${escapeHtml(p.description||p.category)}</p><p class="muted">Licence: ${escapeHtml(p.licence)}</p><div class="price">${(p.price_cents/100).toFixed(2)} ${p.currency.toUpperCase()}</div></div></article>`).join("");}catch(e){el.textContent="Products could not be loaded.";}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}load();
+</script>
+</body></html>
